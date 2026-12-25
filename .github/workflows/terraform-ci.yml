@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "infra/terraform/**"
+      - ".github/workflows/terraform-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "infra/terraform/**"
+      - ".github/workflows/terraform-ci.yml"
 
 jobs:
   validate:
@@ -16,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        stack: [shared]
+        stack: [shared, eks]
 
     steps:
       - name: Checkout code

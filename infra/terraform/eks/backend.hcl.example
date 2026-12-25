@@ -1,0 +1,8 @@
+# Copy file này thành backend.hcl (đã nằm trong .gitignore)
+# rồi thay <TEN-S3-BUCKET-CUA-BAN> bằng đúng tên S3 bucket bạn đã dùng ở Lab 2A.
+
+bucket       = "<TEN-S3-BUCKET-CUA-BAN>"
+key          = "eks/terraform.tfstate"
+region       = "ap-southeast-1"
+encrypt      = true
+use_lockfile = true
