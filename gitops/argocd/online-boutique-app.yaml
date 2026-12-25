@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: online-boutique
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/T4nTai/T4nTai-online-boutique-eks-gitops.git
+    targetRevision: main
+    path: helm/online-boutique
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+        - values-images.json
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: online-boutique
+  syncPolicy:
+    automated:
+      prune: true       # Tự động xóa resource K8s nếu đã bị xóa khỏi Git
+      selfHeal: true    # Tự động khôi phục trạng thái nếu ai đó sửa tay trên cluster (drift detection)
+    syncOptions:
+      - CreateNamespace=true

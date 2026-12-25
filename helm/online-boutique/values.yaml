@@ -4,6 +4,9 @@ global:
   imageTag: "latest"
   imagePullPolicy: IfNotPresent
 
+# Argo CD nạp digest của từng service từ values-images.json.
+imageReleases: {}
+
 # Pod & Container Security Context chuẩn DevSecOps (non-root, read-only rootfs, drop ALL capabilities)
 securityContext:
   pod:

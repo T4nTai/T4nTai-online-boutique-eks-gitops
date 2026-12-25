@@ -34,7 +34,7 @@ spec:
         {{- toYaml $.Values.securityContext.pod | nindent 8 }}
       containers:
         - name: server
-          image: {{ printf "%s/%s:%s" $.Values.global.imageRegistry $name ($svc.imageTag | default $.Values.global.imageTag) | quote }}
+          image: {{ include "online-boutique.image" (dict "root" $ "name" $name "tag" $svc.imageTag) | quote }}
           imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
           securityContext:
             {{- toYaml $.Values.securityContext.container | nindent 12 }}

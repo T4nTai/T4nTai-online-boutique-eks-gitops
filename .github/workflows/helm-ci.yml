@@ -5,11 +5,14 @@ on:
     branches: [main]
     paths:
       - "helm/**"
+      - "infra/terraform/eks/variables.tf"
       - ".github/workflows/helm-ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "helm/**"
+      - "infra/terraform/eks/variables.tf"
+      - ".github/workflows/helm-ci.yml"
 
 jobs:
   helm-validate:
@@ -23,7 +26,7 @@ jobs:
       - name: Setup Helm
         uses: azure/setup-helm@v4
         with:
-          version: "v3.16.4"
+          version: "v3.22.2"
 
       - name: Install kubeconform
         run: |
@@ -33,11 +36,25 @@ jobs:
       - name: Helm Lint (default + prod values)
         run: |
           helm lint helm/online-boutique
-          helm lint helm/online-boutique -f helm/online-boutique/values-prod.yaml
+          helm lint helm/online-boutique \
+            -f helm/online-boutique/values-prod.yaml \
+            -f helm/online-boutique/values-images.json
 
       - name: Render Helm templates and validate K8s API schemas
         run: |
+          version=$(awk '
+            $1 == "variable" && $2 == "\"cluster_version\"" { in_version = 1 }
+            in_version && $1 == "default" { gsub(/"/, "", $3); print $3; exit }
+            in_version && $1 == "}" { exit }
+          ' infra/terraform/eks/variables.tf)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]] || {
+            echo "Cannot read the EKS Kubernetes version from Terraform" >&2
+            exit 1
+          }
+
           helm template online-boutique helm/online-boutique \
             -f helm/online-boutique/values-prod.yaml \
+            -f helm/online-boutique/values-images.json \
+            --kube-version "${version}.0" \
             --namespace online-boutique | \
-            kubeconform -strict -summary -kubernetes-version 1.31.0
+            kubeconform -strict -summary -kubernetes-version "${version}.0"

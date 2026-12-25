@@ -32,7 +32,6 @@ on:
           - shippingservice
 
 permissions:
-  id-token: write   # Bắt buộc để GitHub cấp JWT token cho AWS IAM OIDC
   contents: read
 
 env:
@@ -44,6 +43,9 @@ jobs:
   detect-changes:
     name: Detect changed microservices
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       matrix: ${{ steps.build-matrix.outputs.matrix }}
       has_changes: ${{ steps.build-matrix.outputs.has_changes }}
@@ -124,6 +126,9 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.has_changes == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -165,27 +170,65 @@ jobs:
 
       # Chỉ xác thực AWS và push lên ECR khi push vào main hoặc chạy thủ công (không push trên Pull Request)
       - name: Configure AWS credentials via OIDC (no static keys)
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Tag and push image to Amazon ECR
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_LOCAL: ${{ env.PROJECT_NAME }}/${{ matrix.service.name }}:${{ steps.meta.outputs.sha_short }}
           IMAGE_SHA: ${{ steps.login-ecr.outputs.registry }}/${{ env.PROJECT_NAME }}/${{ matrix.service.name }}:${{ steps.meta.outputs.sha_short }}
           IMAGE_LATEST: ${{ steps.login-ecr.outputs.registry }}/${{ env.PROJECT_NAME }}/${{ matrix.service.name }}:latest
+          SERVICE: ${{ matrix.service.name }}
+          SHA_TAG: ${{ steps.meta.outputs.sha_short }}
         run: |
           docker tag "$IMAGE_LOCAL" "$IMAGE_SHA"
           docker tag "$IMAGE_LOCAL" "$IMAGE_LATEST"
           docker push "$IMAGE_SHA"
           docker push "$IMAGE_LATEST"
           echo "Pushed $IMAGE_SHA"
+
+          digest=$(aws ecr batch-get-image --repository-name "$PROJECT_NAME/$SERVICE" \
+            --image-ids "imageTag=$SHA_TAG" --query 'images[0].imageId.imageDigest' --output text)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+          printf '%s\n' "$digest" > "$RUNNER_TEMP/$SERVICE.digest"
+
+      - name: Upload published image digest
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-digest-${{ matrix.service.name }}
+          path: ${{ runner.temp }}/${{ matrix.service.name }}.digest
+          if-no-files-found: error
+          overwrite: true
+
+  update-gitops:
+    name: Promote published image digests
+    needs: build-scan-push
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-digest-*
+          path: ${{ runner.temp }}/image-digests
+          merge-multiple: true
+
+      - name: Commit GitOps image releases
+        run: python .github/scripts/promote-images.py "$RUNNER_TEMP/image-digests" "$GITHUB_SHA"

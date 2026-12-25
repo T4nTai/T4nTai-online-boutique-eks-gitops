@@ -1,0 +1,48 @@
+{
+  "imageReleases": {
+    "adservice": {
+      "digest": "sha256:321dafe0ebe2dff5e8ea8e6f6c525cf88a4fdf1d85722e81b9a52f54f07187a1",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "cartservice": {
+      "digest": "sha256:f49a49fc28717f23d3c2e36b1d37daa92c0ed31a2b437dabae51dc3c6768b9b3",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "checkoutservice": {
+      "digest": "sha256:a32bb5ae0b9691361cab587357c9725704558916bbed0aa1e2b05bc859d89265",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "currencyservice": {
+      "digest": "sha256:7649123975274f83275a4710b71eb0e840538d391e44e67af10554bfecda1765",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "emailservice": {
+      "digest": "sha256:afa578ab5ffd0fe9e7b82ced3be1f31b79da1c89203d9125f52938c7eda2e7a1",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "frontend": {
+      "digest": "sha256:175779bbefe7d4ee0b42473e18ba2f85b37d487e98a2d4b3bce2d023fd0423fc",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "loadgenerator": {
+      "digest": "sha256:9dfdafd28cf187b3259820f0026b2b664d347841b60f20103d3af73adc340929",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "paymentservice": {
+      "digest": "sha256:cb977f9d14431bfc72e8dc39e6e0f2b37f9c88cdc261f938a8e5f560b4b8d838",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "productcatalogservice": {
+      "digest": "sha256:f37d22cada5a04d7bfbb0576845a2878e9bb4d9ab1833a524a807357e20a30a9",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "recommendationservice": {
+      "digest": "sha256:aaacaf3ee179eca1126fb8714edfac78f0596c5d6a7774f897458bee1bd55dcd",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    },
+    "shippingservice": {
+      "digest": "sha256:14a86f4c7e30d7ee91ffe252afb68c88a76200cd685813f64f03e04d2f8b2484",
+      "revision": "eda53b32e8ca15d03e6346b53485d1df75568649"
+    }
+  }
+}

@@ -49,7 +49,7 @@ spec:
               exit 1
       containers:
         - name: main
-          image: {{ printf "%s/loadgenerator:%s" .Values.global.imageRegistry .Values.global.imageTag | quote }}
+          image: {{ include "online-boutique.image" (dict "root" . "name" "loadgenerator") | quote }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           securityContext:
             {{- toYaml .Values.securityContext.container | nindent 12 }}
